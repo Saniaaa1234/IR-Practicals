@@ -1,0 +1,461 @@
+#PRACTICAL 1
+# Document Indexing and Retrieval using Inverted Index
+
+# Step 1: Sample documents
+documents = {
+    1: "India has the second largest population",
+    2: "Tiger is the national animal of India",
+    3: "Peacock is the national bird of India",
+    4: "Cricket is the most popular sport in India"
+}
+
+# Step 2: Create inverted index
+inverted_index = {}
+
+for doc_id, text in documents.items():
+    words = text.lower().split()   # convert to lowercase and split words
+    
+    for word in words:
+        if word not in inverted_index:
+            inverted_index[word] = []
+        
+        if doc_id not in inverted_index[word]:
+            inverted_index[word].append(doc_id)
+
+# Step 3: Print inverted index
+print("Inverted Index:\n")
+for word in inverted_index:
+    print(word, ":", inverted_index[word])
+
+
+# Step 4: Search function
+def search(query):
+    query = query.lower()
+    
+    if query in inverted_index:
+        print("\nWord found in documents:", inverted_index[query])
+        for doc_id in inverted_index[query]:
+            print(f"Doc {doc_id}: {documents[doc_id]}")
+    else:
+        print("\nWord not found in any document")
+
+
+# Step 5: User query
+q = input("\nEnter word to search: ")
+search(q)
+
+
+
+
+
+
+
+
+
+
+
+
+#Practical 2 – Retrieval Models
+Aim
+Implement the Boolean Retrieval Model and process queries.
+Implement the Vector Space Model with TF-IDF weighting and Cosine Similarity.
+
+
+import math
+
+docs = {
+1:"india is a beautiful country",
+2:"tiger is the national animal of india",
+3:"peacock is the national bird of india"
+}
+
+# Boolean Retrieval
+def boolean_search(q):
+    result=[]
+    for id,text in docs.items():
+        if q in text:
+            result.append(id)
+    return result
+
+print("Boolean Result:", boolean_search("national"))
+
+# Vector Space Model (TF-IDF + Cosine Similarity)
+def cosine(q):
+    words=set(" ".join(docs.values()).split())
+    N=len(docs)
+
+    def tfidf(doc,word):
+        tf=doc.split().count(word)
+        df=sum(word in docs[d] for d in docs)
+        idf=math.log(N/(df+1))
+        return tf*idf
+
+    scores={}
+    for id,text in docs.items():
+        score=0
+        for w in q.split():
+            score+=tfidf(text,w)
+        scores[id]=score
+
+    return sorted(scores.items(),key=lambda x:x[1],reverse=True)
+
+print("Vector Space Result:", cosine("national bird"))
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+#Practical 3
+Aim : Spelling Correction in IR Systems
+Develop a spelling correction module using edit distance algorithms.
+Integrate the spelling correction module into an information retrieval system.
+
+import nltk
+
+# 1. Define the strings
+str1 = "sunday"
+str2 = "saturday"
+
+# 2. Calculate the edit distance automatically
+distance = nltk.edit_distance(str1, str2)
+
+# 3. Print the result
+print(f"Edit Distance is: {distance}")
+
+
+
+
+
+
+
+
+
+
+
+
+
+#Practical 4
+Aim : Evaluation Metrics for IR Systems
+Calculate precision, recall, and F-measure for a given set of retrieval results.
+Use an evaluation toolkit to measure average precision and other evaluation metrics
+
+
+relevant_docs = {1, 2, 3, 4}
+
+retrieved_docs = [1, 2, 5, 6, 3]
+
+precision = len(set(retrieved_docs) & relevant_docs) / len(retrieved_docs)
+
+recall = len(set(retrieved_docs) & relevant_docs) / len(relevant_docs)
+
+f_measure = (2 * precision * recall) / (precision + recall)
+
+print("Precision:", precision)
+print("Recall:", recall)
+print("F-Measure:", f_measure)
+
+relevant_found = 0
+sum_precision = 0
+
+for i, doc in enumerate(retrieved_docs, start=1):
+    if doc in relevant_docs:
+        relevant_found += 1
+        sum_precision += relevant_found / i
+
+avg_precision = sum_precision / len(relevant_docs)
+
+print("Average Precision:", avg_precision)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+#Practical 5
+Aim : Text Categorization
+Implement a text classification algorithm (e.g., Naive Bayes or Support Vector Machines)
+Train the classifier on a labelled dataset and evaluate its performance.
+
+
+from sklearn.feature_extraction.text import CountVectorizer
+from sklearn.model_selection import train_test_split
+from sklearn.naive_bayes import MultinomialNB
+from sklearn.metrics import accuracy_score
+
+texts = [
+    "I love this movie",
+    "This film was amazing",
+    "I hate this movie",
+    "This film was terrible",
+    "What a great movie",
+    "Worst film ever"
+]
+
+labels = ["positive","positive","negative","negative","positive","negative"]
+
+vectorizer = CountVectorizer()
+X = vectorizer.fit_transform(texts)
+
+X_train, X_test, y_train, y_test = train_test_split(X, labels, test_size=0.3)
+
+model = MultinomialNB()
+model.fit(X_train, y_train)
+
+pred = model.predict(X_test)
+
+print("Predicted:", pred)
+print("Actual:", y_test)
+print("Accuracy:", accuracy_score(y_test, pred))
+
+
+
+
+
+
+
+
+
+
+
+
+#Practical 6
+Aim : Clustering for Information Retrieval
+Implement a clustering algorithm (e.g., K-means or hierarchical clustering).
+Apply the clustering algorithm to a set of documents and evaluate the clustering results.
+
+
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.cluster import KMeans
+from sklearn.metrics import silhouette_score
+
+docs = [
+    "India is a beautiful country",
+    "Tiger is the national animal of India",
+    "Peacock is the national bird of India",
+    "Football is a popular sport",
+    "Cricket is loved in India",
+    "Sports competitions are exciting"
+]
+
+vectorizer = TfidfVectorizer()
+X = vectorizer.fit_transform(docs)
+
+kmeans = KMeans(n_clusters=2, random_state=0)
+labels = kmeans.fit_predict(X)
+
+print("Cluster Labels:", labels)
+
+score = silhouette_score(X, labels)
+print("Silhouette Score:", score)
+
+for i, doc in enumerate(docs):
+    print("Document:", doc, "-> Cluster:", labels[i])
+
+
+
+
+
+
+
+
+
+
+
+#Practical 7
+Aim : Web Crawling and Indexing
+Develop a web crawler to fetch and index web pages
+Handle challenges such as robots.txt, dynamic content, and crawling delays.
+
+import requests
+from bs4 import BeautifulSoup
+from urllib.parse import urljoin
+import time
+import urllib.robotparser
+
+start_url = "https://example.com"
+visited = set()
+index = {}
+
+rp = urllib.robotparser.RobotFileParser()
+rp.set_url(urljoin(start_url, "/robots.txt"))
+rp.read()
+
+def crawl(url):
+    if url in visited:
+        return
+    if not rp.can_fetch("*", url):
+        return
+
+    try:
+        response = requests.get(url)
+        soup = BeautifulSoup(response.text, "html.parser")
+
+        text = soup.get_text().lower().split()
+        for word in text:
+            index.setdefault(word, set()).add(url)
+
+        visited.add(url)
+
+        for link in soup.find_all("a", href=True):
+            next_url = urljoin(url, link["href"])
+            if next_url.startswith(start_url):
+                crawl(next_url)
+
+        time.sleep(1)
+
+    except:
+        pass
+
+crawl(start_url)
+
+print("Indexed Words:")
+for word, pages in list(index.items())[:10]:
+    print(word, "->", pages)
+
+
+
+
+
+
+
+
+#Practical 8
+Aim : Link Analysis and PageRank
+Implement the PageRank algorithm to rank web pages based on link analysis.
+Apply the PageRank algorithm to a small web graph and analyze the results.
+
+
+import networkx as nx
+
+pages = {
+    "android.com": ["developer.android.com", "source.android.com"],
+    "developer.android.com": ["android.com", "source.android.com"],
+    "source.android.com": ["android.com"]
+}
+
+G = nx.DiGraph(pages)
+
+ranks = nx.pagerank(G, max_iter=100)
+
+for page, score in ranks.items():
+    print(f"{page} : {round(score, 4)}")
+
+
+
+
+
+
+
+
+
+
+
+
+
+#Practical 9
+Aim : Learning to Rank
+Implement a learning to rank algorithm (e.g., RankSVM or RankBoost).
+Train the ranking model using labelled data and evaluate its effectiveness
+
+
+import numpy as np
+from sklearn.svm import LinearSVC
+from sklearn.metrics import ndcg_score
+
+X = np.array([[3,2,1],[2,1,0],[0,1,2],[1,2,0],[2,1,3],[1,0,2]])
+relevance = np.array([3,2,1,3,1,2])
+queries = np.array([1,1,1,2,2,2])
+
+X_pairs = []
+y_pairs = []
+
+for q in np.unique(queries):
+    idx = np.where(queries == q)[0]
+    for i in idx:
+        for j in idx:
+            if relevance[i] != relevance[j]:
+                X_pairs.append(X[i] - X[j])
+                y_pairs.append(1 if relevance[i] > relevance[j] else -1)
+
+model = LinearSVC().fit(X_pairs, y_pairs)
+
+ndcg_scores = [
+    ndcg_score([relevance[queries == q]],
+               [model.decision_function(X[queries == q])])
+    for q in np.unique(queries)
+]
+
+print(f"Average NDCG Score: {np.mean(ndcg_scores):.4f}")
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+#Practical 10
+Aim : Advanced Topics in Information Retrieval
+Implement a text summarization algorithm (e.g., extractive or abstractive).
+Build a question-answering system using techniques such as information extraction
+
+
+
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.metrics.pairwise import cosine_similarity
+
+text = """
+Artificial Intelligence is transforming the world. 
+It helps in automation and decision making. 
+Machine learning is a subset of artificial intelligence. 
+Information retrieval systems help find relevant data quickly.
+"""
+
+sentences = text.split(". ")
+
+vectorizer = TfidfVectorizer()
+X = vectorizer.fit_transform(sentences)
+
+scores = cosine_similarity(X, X).sum(axis=1)
+
+summary_sentences = [sentences[i] for i in scores.argsort()[-2:]]
+
+print("Summary:")
+for s in summary_sentences:
+    print(s)
+
+query = "What is artificial intelligence?"
+
+query_vec = vectorizer.transform([query])
+similarity = cosine_similarity(query_vec, X)
+
+answer_index = similarity.argmax()
+
+print("\nQuestion:", query)
+print("Answer:", sentences[answer_index])
